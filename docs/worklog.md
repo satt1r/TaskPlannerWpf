@@ -100,3 +100,11 @@
 - Удалены вспомогательные проекты (`tests/`, `tools/ScreenshotRunner`, `tools/ReportGenerator`) и лишняя вложенность `src/`, чтобы в обозревателе решений Visual Studio оставался **один чистый WPF-проект** `TaskPlannerWpf`.
 - Убраны однофайловые папки (`Converters/`, `Interfaces/`, `Data/`, `Events/`, `Services/`, `Views/`): оставлена только папка `Models/` (5 файлов моделей), остальные классы и окна расположены в корне `TaskPlannerWpf/`.
 - Пересоздан файл решения `TaskPlannerWpf.sln` только с проектом `TaskPlannerWpf\TaskPlannerWpf.csproj`.
+
+---
+
+## Приведение кода к стилю учебных лабораторных работ
+
+- Убраны `TaskConverters.cs`, `INotifyPropertyChanged`, сложные `ControlTemplate` в `App.xaml` и папка `Models/`.
+- Все файлы проекта `TaskPlannerWpf` размещены плоско и лаконично (`TaskBase.cs`, `WorkTask.cs`, `PersonalTask.cs`, `ITaskRepository.cs`, `JsonTaskRepository.cs`, `TaskManager.cs`, `MainWindow.xaml/.cs`, `AddTaskWindow.xaml/.cs`), в стиле Лаб 1–4.
+- Интерфейс обновляется напрямую через `RefreshTasksList()` и `ShowSelectedTaskInfo()`, при этом полностью сохранены инкапсуляция, наследование/полиморфизм, интерфейс `ITaskRepository` и события `TaskManager`.

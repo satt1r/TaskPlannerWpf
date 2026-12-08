@@ -1,5 +1,5 @@
 using System.Windows;
-using TaskPlannerWpf.Models;
+using System.Windows.Controls;
 
 namespace TaskPlannerWpf;
 
@@ -8,41 +8,29 @@ public partial class AddTaskWindow : Window
     public AddTaskWindow()
     {
         InitializeComponent();
-
-        PriorityComboBox.ItemsSource = new List<PriorityOption>
-        {
-            new("Низкий", TaskPriority.Low),
-            new("Средний", TaskPriority.Medium),
-            new("Высокий", TaskPriority.High),
-            new("Критический", TaskPriority.Critical)
-        };
-
         DueDatePicker.SelectedDate = DateTime.Today.AddDays(3);
         ApplyTaskTypeDefaults();
     }
 
     public TaskBase? CreatedTask { get; private set; }
 
-    private void TaskTypeRadio_Checked(object sender, RoutedEventArgs e)
+    private void TaskTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!IsInitialized || PriorityComboBox is null || ExtraFieldLabel is null || ExtraFieldTextBox is null)
-        {
+        if (!IsInitialized || ExtraFieldLabel == null || PriorityBox == null || ExtraFieldTextBox == null)
             return;
-        }
 
         ApplyTaskTypeDefaults();
     }
 
     private void ApplyTaskTypeDefaults()
     {
-        bool isWork = WorkTaskRadio.IsChecked == true;
-        TaskBase prototype = isWork
-            ? new WorkTask("Шаблон", string.Empty, DateTime.Today.AddDays(1))
-            : new PersonalTask("Шаблон", string.Empty, DateTime.Today.AddDays(1));
+        bool isWork = TaskTypeBox.SelectedIndex == 0;
+        TaskBase template = isWork
+            ? new WorkTask("Шаблон", "", DateTime.Today.AddDays(1))
+            : new PersonalTask("Шаблон", "", DateTime.Today.AddDays(1));
 
-        ExtraFieldLabel.Text = isWork
-            ? "Проект (для рабочей задачи)"
-            : "Категория (для личной задачи)";
+        ExtraFieldLabel.Text = isWork ? "Проект" : "Категория";
+        PriorityBox.SelectedIndex = (int)template.DefaultPriority - 1;
 
         if (string.IsNullOrWhiteSpace(ExtraFieldTextBox.Text) ||
             ExtraFieldTextBox.Text == "Курсовая работа" ||
@@ -50,40 +38,19 @@ public partial class AddTaskWindow : Window
         {
             ExtraFieldTextBox.Text = isWork ? "Курсовая работа" : "Личное";
         }
-
-        SelectPriority(prototype.DefaultPriority);
-    }
-
-    private void SelectPriority(TaskPriority priority)
-    {
-        if (PriorityComboBox.ItemsSource is not IEnumerable<PriorityOption> options)
-        {
-            return;
-        }
-
-        foreach (PriorityOption option in options)
-        {
-            if (option.Priority == priority)
-            {
-                PriorityComboBox.SelectedItem = option;
-                break;
-            }
-        }
     }
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
-        ValidationBanner.Visibility = Visibility.Collapsed;
-
         DateTime dueDate = DueDatePicker.SelectedDate ?? default;
-        TaskPriority priority = (PriorityComboBox.SelectedItem as PriorityOption)?.Priority ?? TaskPriority.Medium;
+        TaskPriority priority = (TaskPriority)(PriorityBox.SelectedIndex + 1);
         string title = TitleTextBox.Text;
         string description = DescriptionTextBox.Text;
         string extra = ExtraFieldTextBox.Text;
 
         try
         {
-            CreatedTask = WorkTaskRadio.IsChecked == true
+            CreatedTask = TaskTypeBox.SelectedIndex == 0
                 ? new WorkTask(title, description, dueDate, priority, extra)
                 : new PersonalTask(title, description, dueDate, priority, extra);
 
@@ -92,10 +59,7 @@ public partial class AddTaskWindow : Window
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
         {
-            ValidationErrorText.Text = ex.Message;
-            ValidationBanner.Visibility = Visibility.Visible;
+            MessageBox.Show(ex.Message, "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
-
-    private sealed record PriorityOption(string DisplayName, TaskPriority Priority);
 }

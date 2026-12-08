@@ -1,189 +1,163 @@
 using System.Windows;
 using System.Windows.Controls;
-using TaskPlannerWpf.Models;
 
 namespace TaskPlannerWpf;
 
 public partial class MainWindow : Window
 {
-    private readonly TaskManager _taskManager;
-    private bool _isInitializingFilters = true;
+    private readonly TaskManager manager;
 
     public MainWindow()
-        : this(new TaskManager(new JsonTaskRepository(), autoSave: true))
-    {
-    }
-
-    internal MainWindow(TaskManager taskManager)
     {
         InitializeComponent();
-        _taskManager = taskManager ?? throw new ArgumentNullException(nameof(taskManager));
 
-        InitializeFilterAndSortControls();
-        SubscribeToManagerEvents();
+        manager = new TaskManager(new JsonTaskRepository(), autoSave: true);
+        manager.TaskAdded += (_, e) => EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
+        manager.TaskStatusChanged += (_, e) => EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
+        manager.TaskDeleted += (_, e) => EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
+        manager.TasksChanged += OnTasksChanged;
 
-        _taskManager.Load();
-        StoragePathText.Text = $"Хранилище JSON: {_taskManager.StoragePath}";
-        RefreshTaskList();
-    }
-
-    private void InitializeFilterAndSortControls()
-    {
-        _isInitializingFilters = true;
-
-        StatusFilterComboBox.ItemsSource = new List<StatusFilterOption>
-        {
-            new("Все", null),
-            new("Запланировано", PlannerTaskStatus.Planned),
-            new("В процессе", PlannerTaskStatus.InProgress),
-            new("Выполнено", PlannerTaskStatus.Completed),
-            new("Отложено", PlannerTaskStatus.Postponed)
-        };
-        StatusFilterComboBox.SelectedIndex = 0;
-
-        SortModeComboBox.ItemsSource = new List<SortModeOption>
-        {
-            new("Срок: сначала ближайшие", TaskSortMode.DueDateAsc),
-            new("Срок: сначала поздние", TaskSortMode.DueDateDesc),
-            new("Приоритет: сначала высокий", TaskSortMode.PriorityDesc),
-            new("Приоритет: сначала низкий", TaskSortMode.PriorityAsc)
-        };
-        SortModeComboBox.SelectedIndex = 0;
-
-        _isInitializingFilters = false;
-    }
-
-    private void SubscribeToManagerEvents()
-    {
-        _taskManager.TaskAdded += OnTaskManagerEvent;
-        _taskManager.TaskStatusChanged += OnTaskManagerEvent;
-        _taskManager.TaskDeleted += OnTaskManagerEvent;
-        _taskManager.TasksChanged += OnTasksChanged;
-    }
-
-    private void OnTaskManagerEvent(object? sender, TaskChangedEventArgs e)
-    {
-        EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
+        manager.Load();
     }
 
     private void OnTasksChanged(object? sender, TaskChangedEventArgs e)
     {
         if (e.Action == TaskChangeAction.Loaded)
-        {
             EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
-        }
 
         Guid? preferredId = e.Action == TaskChangeAction.Deleted ? null : e.Task?.Id;
-        RefreshTaskList(preferredId);
+        RefreshTasksList(preferredId);
     }
 
-    private void RefreshTaskList(Guid? preferredSelectedId = null)
+    private void RefreshTasksList(Guid? preferredId = null)
     {
-        Guid? selectedId = preferredSelectedId ?? (TasksListBox.SelectedItem as TaskBase)?.Id;
-        PlannerTaskStatus? statusFilter = (StatusFilterComboBox.SelectedItem as StatusFilterOption)?.Status;
-        TaskSortMode sortMode = (SortModeComboBox.SelectedItem as SortModeOption)?.Mode ?? TaskSortMode.DueDateAsc;
+        if (TasksListBox == null) return;
 
-        IReadOnlyList<TaskBase> filtered = _taskManager.GetFilteredAndSortedTasks(statusFilter, sortMode);
+        Guid? selectedId = preferredId ?? (TasksListBox.SelectedItem as TaskBase)?.Id;
+        PlannerTaskStatus? filter = GetSelectedStatusFilter();
+        TaskSortMode sortMode = GetSelectedSortMode();
+
+        List<TaskBase> filtered = manager.GetFilteredAndSortedTasks(filter, sortMode);
+
+        TasksListBox.ItemsSource = null;
         TasksListBox.ItemsSource = filtered;
 
-        EmptyListHintText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        VisibleCountText.Text = $"Показано: {filtered.Count} из {_taskManager.TotalCount}";
-
-        TotalCountText.Text = _taskManager.TotalCount.ToString();
-        InProgressCountText.Text = _taskManager.InProgressCount.ToString();
-        CompletedCountText.Text = _taskManager.CompletedCount.ToString();
-        OverdueCountText.Text = _taskManager.OverdueCount.ToString();
+        StatsText.Text = $"Всего: {manager.TotalCount} | В процессе: {manager.InProgressCount} | Выполнено: {manager.CompletedCount}";
 
         if (filtered.Count > 0)
         {
-            TaskBase? toSelect = selectedId.HasValue
-                ? filtered.FirstOrDefault(t => t.Id == selectedId.Value)
-                : null;
-            TasksListBox.SelectedItem = toSelect ?? filtered[0];
+            TaskBase? match = selectedId.HasValue ? filtered.FirstOrDefault(t => t.Id == selectedId.Value) : null;
+            TasksListBox.SelectedItem = match ?? filtered[0];
         }
         else
         {
-            TasksListBox.SelectedItem = null;
+            ShowSelectedTaskInfo(null);
         }
+    }
+
+    private PlannerTaskStatus? GetSelectedStatusFilter() => StatusFilterBox.SelectedIndex switch
+    {
+        1 => PlannerTaskStatus.Planned,
+        2 => PlannerTaskStatus.InProgress,
+        3 => PlannerTaskStatus.Completed,
+        4 => PlannerTaskStatus.Postponed,
+        _ => null
+    };
+
+    private TaskSortMode GetSelectedSortMode() => SortModeBox.SelectedIndex switch
+    {
+        1 => TaskSortMode.DueDateDesc,
+        2 => TaskSortMode.PriorityDesc,
+        3 => TaskSortMode.PriorityAsc,
+        _ => TaskSortMode.DueDateAsc
+    };
+
+    private void TasksListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ShowSelectedTaskInfo(TasksListBox.SelectedItem as TaskBase);
+    }
+
+    private void ShowSelectedTaskInfo(TaskBase? task)
+    {
+        bool hasSelection = task != null;
+        InProgressButton.IsEnabled = hasSelection;
+        CompleteButton.IsEnabled = hasSelection;
+        PostponeButton.IsEnabled = hasSelection;
+        DeleteButton.IsEnabled = hasSelection;
+
+        if (task == null)
+        {
+            TaskInfoTextBlock.Text = "Нет выбранной задачи.";
+            return;
+        }
+
+        string completedLine = task.CompletedAt.HasValue
+            ? $"\nЗавершена: {task.CompletedAt:dd.MM.yyyy HH:mm}"
+            : "";
+
+        TaskInfoTextBlock.Text =
+            $"Тип: {task.TaskTypeLabel}\n" +
+            $"Заголовок: {task.Title}\n" +
+            $"{task.ExtraInfoLabel}\n" +
+            $"Статус: {task.StatusText}\n" +
+            $"Приоритет: {task.PriorityText}\n" +
+            $"Срок: {task.DueDate:dd.MM.yyyy} ({task.GetDeadlineStatus()})\n" +
+            $"Создана: {task.CreatedAt:dd.MM.yyyy HH:mm}" +
+            completedLine +
+            $"\n\nСводка: {task.GetSummary()}" +
+            $"\n\nОписание:\n{(string.IsNullOrWhiteSpace(task.Description) ? "—" : task.Description)}";
     }
 
     private void FilterOrSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_isInitializingFilters)
-        {
-            return;
-        }
-
-        RefreshTaskList();
-    }
-
-    private void TasksListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
+        if (!IsLoaded) return;
+        RefreshTasksList();
     }
 
     private void AddTaskButton_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new AddTaskWindow
+        var dialog = new AddTaskWindow { Owner = this };
+        if (dialog.ShowDialog() == true && dialog.CreatedTask != null)
         {
-            Owner = this
-        };
-
-        if (dialog.ShowDialog() == true && dialog.CreatedTask is not null)
-        {
-            _taskManager.AddTask(dialog.CreatedTask);
+            manager.AddTask(dialog.CreatedTask);
         }
     }
 
-    private void MarkInProgressButton_Click(object sender, RoutedEventArgs e)
+    private void InProgressButton_Click(object sender, RoutedEventArgs e)
     {
-        if (TasksListBox.SelectedItem is TaskBase selected)
-        {
-            _taskManager.StartProgress(selected);
-        }
+        if (TasksListBox.SelectedItem is TaskBase task)
+            manager.StartProgress(task);
     }
 
-    private void MarkCompletedButton_Click(object sender, RoutedEventArgs e)
+    private void CompleteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (TasksListBox.SelectedItem is TaskBase selected)
-        {
-            _taskManager.MarkCompleted(selected);
-        }
+        if (TasksListBox.SelectedItem is TaskBase task)
+            manager.MarkCompleted(task);
     }
 
     private void PostponeButton_Click(object sender, RoutedEventArgs e)
     {
-        if (TasksListBox.SelectedItem is TaskBase selected)
-        {
-            _taskManager.Postpone(selected);
-        }
+        if (TasksListBox.SelectedItem is TaskBase task)
+            manager.Postpone(task);
     }
 
-    private void DeleteTaskButton_Click(object sender, RoutedEventArgs e)
+    private void DeleteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (TasksListBox.SelectedItem is not TaskBase selected)
-        {
-            return;
-        }
+        if (TasksListBox.SelectedItem is not TaskBase task) return;
 
-        MessageBoxResult result = MessageBox.Show(
-            $"Удалить задачу «{selected.Title}»?",
+        MessageBoxResult answer = MessageBox.Show(
+            $"Удалить задачу «{task.Title}»?",
             "Подтверждение удаления",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
-        if (result == MessageBoxResult.Yes)
-        {
-            _taskManager.DeleteTask(selected.Id);
-        }
+        if (answer == MessageBoxResult.Yes)
+            manager.DeleteTask(task.Id);
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
-        _taskManager.Save();
-        EventStatusText.Text = $"[{DateTime.Now:HH:mm:ss}] Список задач сохранён в файл JSON.";
+        manager.Save();
+        EventStatusText.Text = $"[{DateTime.Now:HH:mm:ss}] Данные сохранены в файл JSON.";
     }
-
-    private sealed record StatusFilterOption(string DisplayName, PlannerTaskStatus? Status);
-
-    private sealed record SortModeOption(string DisplayName, TaskSortMode Mode);
 }
