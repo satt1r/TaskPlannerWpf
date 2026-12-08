@@ -10,9 +10,4 @@
     <RootNamespace>TaskPlannerWpf</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="TaskPlannerWpf.Tests" />
-    <InternalsVisibleTo Include="ScreenshotRunner" />
-  </ItemGroup>
-
 </Project>

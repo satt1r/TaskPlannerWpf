@@ -1,20 +1,20 @@
 <Application x:Class="TaskPlannerWpf.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:conv="clr-namespace:TaskPlannerWpf.Converters"
-             StartupUri="Views/MainWindow.xaml">
+             xmlns:local="clr-namespace:TaskPlannerWpf"
+             StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <conv:TaskStatusToTextConverter x:Key="StatusToTextConverter" />
-        <conv:TaskStatusToBrushConverter x:Key="StatusToBrushConverter" />
-        <conv:TaskStatusToBackgroundConverter x:Key="StatusToBackgroundConverter" />
-        <conv:TaskPriorityToTextConverter x:Key="PriorityToTextConverter" />
-        <conv:TaskPriorityToBrushConverter x:Key="PriorityToBrushConverter" />
-        <conv:TaskPriorityToBackgroundConverter x:Key="PriorityToBackgroundConverter" />
-        <conv:TaskTypeToBackgroundConverter x:Key="TaskTypeToBackgroundConverter" />
-        <conv:TaskTypeToForegroundConverter x:Key="TaskTypeToForegroundConverter" />
-        <conv:OverdueToBrushConverter x:Key="OverdueToBrushConverter" />
-        <conv:NullToBoolConverter x:Key="NullToBoolConverter" />
-        <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <local:TaskStatusToTextConverter x:Key="StatusToTextConverter" />
+        <local:TaskStatusToBrushConverter x:Key="StatusToBrushConverter" />
+        <local:TaskStatusToBackgroundConverter x:Key="StatusToBackgroundConverter" />
+        <local:TaskPriorityToTextConverter x:Key="PriorityToTextConverter" />
+        <local:TaskPriorityToBrushConverter x:Key="PriorityToBrushConverter" />
+        <local:TaskPriorityToBackgroundConverter x:Key="PriorityToBackgroundConverter" />
+        <local:TaskTypeToBackgroundConverter x:Key="TaskTypeToBackgroundConverter" />
+        <local:TaskTypeToForegroundConverter x:Key="TaskTypeToForegroundConverter" />
+        <local:OverdueToBrushConverter x:Key="OverdueToBrushConverter" />
+        <local:NullToBoolConverter x:Key="NullToBoolConverter" />
+        <local:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
 
         <Color x:Key="PrimaryColor">#2563EB</Color>
         <Color x:Key="PrimaryHoverColor">#1D4ED8</Color>

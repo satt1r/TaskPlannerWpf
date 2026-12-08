@@ -3,10 +3,9 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TaskPlannerWpf.Interfaces;
 using TaskPlannerWpf.Models;
 
-namespace TaskPlannerWpf.Data;
+namespace TaskPlannerWpf;
 
 /// <summary>
 /// Реализация репозитория задач в формате JSON с полиморфной сериализацией

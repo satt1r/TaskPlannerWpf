@@ -1,6 +1,6 @@
 using TaskPlannerWpf.Models;
 
-namespace TaskPlannerWpf.Interfaces;
+namespace TaskPlannerWpf;
 
 /// <summary>
 /// Контракт хранилища задач. Позволяет подменять формат хранения (JSON, XML, БД)

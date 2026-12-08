@@ -1,4 +1,4 @@
-<Window x:Class="TaskPlannerWpf.Views.AddTaskWindow"
+<Window x:Class="TaskPlannerWpf.AddTaskWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Новая задача"
@@ -113,7 +113,7 @@
 
                 <!-- Специфичное поле наследника (Проект / Категория) -->
                 <TextBlock x:Name="ExtraFieldLabel"
-                           Text="Проект (для WorkTask)"
+                           Text="Проект (для рабочей задачи)"
                            FontWeight="SemiBold"
                            Margin="0,0,0,4" />
                 <TextBox x:Name="ExtraFieldTextBox"

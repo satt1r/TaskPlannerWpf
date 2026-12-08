@@ -1,11 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
-using TaskPlannerWpf.Data;
-using TaskPlannerWpf.Events;
 using TaskPlannerWpf.Models;
-using TaskPlannerWpf.Services;
 
-namespace TaskPlannerWpf.Views;
+namespace TaskPlannerWpf;
 
 public partial class MainWindow : Window
 {
@@ -28,43 +25,6 @@ public partial class MainWindow : Window
         _taskManager.Load();
         StoragePathText.Text = $"Хранилище JSON: {_taskManager.StoragePath}";
         RefreshTaskList();
-    }
-
-    internal void SetStatusFilter(PlannerTaskStatus? status)
-    {
-        foreach (StatusFilterOption option in StatusFilterComboBox.Items)
-        {
-            if (option.Status == status)
-            {
-                StatusFilterComboBox.SelectedItem = option;
-                break;
-            }
-        }
-    }
-
-    internal void SetSortMode(TaskSortMode sortMode)
-    {
-        foreach (SortModeOption option in SortModeComboBox.Items)
-        {
-            if (option.Mode == sortMode)
-            {
-                SortModeComboBox.SelectedItem = option;
-                break;
-            }
-        }
-    }
-
-    internal void SelectTaskByTitle(string title)
-    {
-        foreach (TaskBase item in TasksListBox.Items)
-        {
-            if (string.Equals(item.Title, title, StringComparison.OrdinalIgnoreCase))
-            {
-                TasksListBox.SelectedItem = item;
-                TasksListBox.ScrollIntoView(item);
-                break;
-            }
-        }
     }
 
     private void InitializeFilterAndSortControls()
@@ -159,7 +119,6 @@ public partial class MainWindow : Window
 
     private void TasksListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // Привязки правой карточки реагируют на SelectedItem автоматически.
     }
 
     private void AddTaskButton_Click(object sender, RoutedEventArgs e)
@@ -216,16 +175,6 @@ public partial class MainWindow : Window
         {
             _taskManager.DeleteTask(selected.Id);
         }
-    }
-
-    private void ViewJsonButton_Click(object sender, RoutedEventArgs e)
-    {
-        _taskManager.Save();
-        var preview = new JsonPreviewWindow(_taskManager.StoragePath)
-        {
-            Owner = this
-        };
-        preview.ShowDialog();
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)

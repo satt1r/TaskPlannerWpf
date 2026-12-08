@@ -1,8 +1,6 @@
-using TaskPlannerWpf.Events;
-using TaskPlannerWpf.Interfaces;
 using TaskPlannerWpf.Models;
 
-namespace TaskPlannerWpf.Services;
+namespace TaskPlannerWpf;
 
 /// <summary>
 /// Режимы сортировки списка задач.

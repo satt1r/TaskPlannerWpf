@@ -1,6 +1,6 @@
 using TaskPlannerWpf.Models;
 
-namespace TaskPlannerWpf.Events;
+namespace TaskPlannerWpf;
 
 /// <summary>
 /// Тип события изменения коллекции или состояния задач.

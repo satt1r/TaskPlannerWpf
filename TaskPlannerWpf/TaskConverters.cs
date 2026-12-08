@@ -4,7 +4,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using TaskPlannerWpf.Models;
 
-namespace TaskPlannerWpf.Converters;
+namespace TaskPlannerWpf;
 
 public sealed class TaskStatusToTextConverter : IValueConverter
 {

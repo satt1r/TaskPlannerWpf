@@ -1,4 +1,4 @@
-<Window x:Class="TaskPlannerWpf.Views.MainWindow"
+<Window x:Class="TaskPlannerWpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Планировщик задач — Вариант №2 (WPF / ООП)"
@@ -82,7 +82,7 @@
             </Grid>
         </Border>
 
-        <!-- Панель фильтрации, сортировки и работы с JSON -->
+        <!-- Панель фильтрации, сортировки и сохранения -->
         <Border Grid.Row="1"
                 Background="{StaticResource CardBackgroundBrush}"
                 BorderBrush="{StaticResource BorderBrushLight}"
@@ -127,17 +127,11 @@
                           DisplayMemberPath="DisplayName"
                           SelectionChanged="FilterOrSort_SelectionChanged" />
 
-                <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="ViewJsonButton"
-                            Content="Просмотр JSON"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Margin="0,0,8,0"
-                            Click="ViewJsonButton_Click" />
-                    <Button x:Name="SaveButton"
-                            Content="Сохранить"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Click="SaveButton_Click" />
-                </StackPanel>
+                <Button Grid.Column="5"
+                        x:Name="SaveButton"
+                        Content="Сохранить"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="SaveButton_Click" />
             </Grid>
         </Border>
 

@@ -1,7 +1,7 @@
 using System.Windows;
 using TaskPlannerWpf.Models;
 
-namespace TaskPlannerWpf.Views;
+namespace TaskPlannerWpf;
 
 public partial class AddTaskWindow : Window
 {
@@ -22,30 +22,6 @@ public partial class AddTaskWindow : Window
     }
 
     public TaskBase? CreatedTask { get; private set; }
-
-    internal void PopulateFields(
-        bool isWorkTask,
-        string title,
-        string description,
-        DateTime dueDate,
-        TaskPriority priority,
-        string extraInfo)
-    {
-        if (isWorkTask)
-        {
-            WorkTaskRadio.IsChecked = true;
-        }
-        else
-        {
-            PersonalTaskRadio.IsChecked = true;
-        }
-
-        TitleTextBox.Text = title;
-        DescriptionTextBox.Text = description;
-        DueDatePicker.SelectedDate = dueDate;
-        SelectPriority(priority);
-        ExtraFieldTextBox.Text = extraInfo;
-    }
 
     private void TaskTypeRadio_Checked(object sender, RoutedEventArgs e)
     {

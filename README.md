@@ -1,7 +1,7 @@
 # Планировщик задач (WPF / C# / .NET 8)
 
 Курсовая работа по программированию — **Вариант №2. «Планировщик задач»**.  
-Настольное приложение на чистом **WPF** (`.NET 8`, без сторонних UI-фреймворков) с применением объектно-ориентированного программирования, интерфейсов и событийной модели.
+Настольное приложение на чистом **WPF** (`.NET 8`, без сторонних NuGet-пакетов и UI-фреймворков).
 
 ---
 
@@ -13,7 +13,6 @@
 - **Управление статусами:** перевод выбранной задачи в статус «В процессе», «Выполнено» или «Отложено» с мгновенным обновлением списка, счётчиков и даты завершения.
 - **Удаление задачи:** удаление выбранной задачи с диалогом подтверждения.
 - **Сохранение и загрузка (JSON):** автоматическое сохранение изменений в `Data/tasks.json` с поддержкой полиморфной сериализации и автоматической загрузкой 5 демонстрационных задач при первом запуске.
-- **Просмотр JSON:** встроенное окно `JsonPreviewWindow` для инспекции сохранённого файла `tasks.json`.
 
 ---
 
@@ -31,59 +30,46 @@
 ## Структура проекта
 
 ```text
-TaskPlannerWpf/
+курсовая/
 ├── TaskPlannerWpf.sln
 ├── .gitignore
 ├── README.md
-├── src/
-│   └── TaskPlannerWpf/
-│       ├── Models/
-│       │   ├── PlannerTaskStatus.cs
-│       │   ├── TaskPriority.cs
-│       │   ├── TaskBase.cs
-│       │   ├── WorkTask.cs
-│       │   └── PersonalTask.cs
-│       ├── Interfaces/
-│       │   └── ITaskRepository.cs
-│       ├── Data/
-│       │   └── JsonTaskRepository.cs
-│       ├── Events/
-│       │   └── TaskChangedEventArgs.cs
-│       ├── Services/
-│       │   └── TaskManager.cs
-│       ├── Converters/
-│       │   └── TaskDisplayConverters.cs
-│       └── Views/
-│           ├── MainWindow.xaml / .cs
-│           ├── AddTaskWindow.xaml / .cs
-│           └── JsonPreviewWindow.xaml / .cs
-├── tests/
-│   └── TaskPlannerWpf.Tests/          # Модульные тесты ядра (6 сценариев)
-├── tools/
-│   ├── ScreenshotRunner/              # Генератор проверочных скриншотов WPF
-│   └── ReportGenerator/               # Генератор отчёта .docx по ГОСТу (OpenXML)
+├── TaskPlannerWpf/
+│   ├── TaskPlannerWpf.csproj
+│   ├── App.xaml / App.xaml.cs
+│   ├── MainWindow.xaml / MainWindow.xaml.cs
+│   ├── AddTaskWindow.xaml / AddTaskWindow.xaml.cs
+│   ├── TaskConverters.cs
+│   ├── ITaskRepository.cs
+│   ├── JsonTaskRepository.cs
+│   ├── TaskChangedEventArgs.cs
+│   ├── TaskManager.cs
+│   └── Models/
+│       ├── PlannerTaskStatus.cs
+│       ├── TaskPriority.cs
+│       ├── TaskBase.cs
+│       ├── WorkTask.cs
+│       └── PersonalTask.cs
 └── docs/
     ├── worklog.md                     # Конспект этапов разработки
     ├── defense_notes.md               # Шпаргалка для защиты курсовой
+    ├── report_config.json             # Реквизиты титульного листа и ссылка на GitHub
     ├── screenshots/                   # Скриншоты работы приложения
     └── Курсовая_отчет.docx            # Итоговый отчёт
 ```
 
 ---
 
-## Сборка, запуск и тестирование
+## Сборка и запуск
 
-Требуется установленный **.NET 8 SDK** (или новее с пакетом `net8.0-windows`).
+Требуется установленный **.NET 8 SDK** (или Visual Studio 2022 с рабочей нагрузкой разработки под .NET Desktop).
 
 ```powershell
-# Сборка всего решения
+# Сборка решения
 dotnet build TaskPlannerWpf.sln
 
 # Запуск WPF-приложения
-dotnet run --project src/TaskPlannerWpf/TaskPlannerWpf.csproj
-
-# Запуск модульных тестов ядра
-dotnet run --project tests/TaskPlannerWpf.Tests/TaskPlannerWpf.Tests.csproj
+dotnet run --project TaskPlannerWpf\TaskPlannerWpf.csproj
 ```
 
 ---
