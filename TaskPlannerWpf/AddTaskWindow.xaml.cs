@@ -1,5 +1,5 @@
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace TaskPlannerWpf;
 
@@ -14,7 +14,7 @@ public partial class AddTaskWindow : Window
 
     public TaskBase? CreatedTask { get; private set; }
 
-    private void TaskTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void TaskTypeChip_Checked(object sender, RoutedEventArgs e)
     {
         if (!IsInitialized || ExtraFieldLabel == null || PriorityBox == null || ExtraFieldTextBox == null)
             return;
@@ -24,12 +24,12 @@ public partial class AddTaskWindow : Window
 
     private void ApplyTaskTypeDefaults()
     {
-        bool isWork = TaskTypeBox.SelectedIndex == 0;
+        bool isWork = WorkTypeChip.IsChecked == true;
         TaskBase template = isWork
             ? new WorkTask("Шаблон", "", DateTime.Today.AddDays(1))
             : new PersonalTask("Шаблон", "", DateTime.Today.AddDays(1));
 
-        ExtraFieldLabel.Text = isWork ? "Проект" : "Категория";
+        ExtraFieldLabel.Text = isWork ? "Проект (WorkTask)" : "Категория (PersonalTask)";
         PriorityBox.SelectedIndex = (int)template.DefaultPriority - 1;
 
         if (string.IsNullOrWhiteSpace(ExtraFieldTextBox.Text) ||
@@ -42,6 +42,8 @@ public partial class AddTaskWindow : Window
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
+        ErrorBanner.Visibility = Visibility.Collapsed;
+
         DateTime dueDate = DueDatePicker.SelectedDate ?? default;
         TaskPriority priority = (TaskPriority)(PriorityBox.SelectedIndex + 1);
         string title = TitleTextBox.Text;
@@ -50,7 +52,7 @@ public partial class AddTaskWindow : Window
 
         try
         {
-            CreatedTask = TaskTypeBox.SelectedIndex == 0
+            CreatedTask = WorkTypeChip.IsChecked == true
                 ? new WorkTask(title, description, dueDate, priority, extra)
                 : new PersonalTask(title, description, dueDate, priority, extra);
 
@@ -59,7 +61,10 @@ public partial class AddTaskWindow : Window
         }
         catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
         {
-            MessageBox.Show(ex.Message, "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ErrorText.Text = ex.Message;
+            ErrorBanner.Visibility = Visibility.Visible;
         }
     }
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();
 }

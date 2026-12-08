@@ -3,5 +3,364 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
+        <!-- Material 3 Expressive Color Tokens (из Figma) -->
+        <SolidColorBrush x:Key="M3SurfaceLowest" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="M3SurfaceLow" Color="#F7F2FA" />
+        <SolidColorBrush x:Key="M3SurfaceContainer" Color="#F3EDF7" />
+        <SolidColorBrush x:Key="M3SurfaceHigh" Color="#ECE6F0" />
+        <SolidColorBrush x:Key="M3SurfaceHighest" Color="#E6E0E9" />
+
+        <SolidColorBrush x:Key="M3Primary" Color="#6750A4" />
+        <SolidColorBrush x:Key="M3OnPrimary" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="M3PrimaryContainer" Color="#EADDFF" />
+        <SolidColorBrush x:Key="M3OnPrimaryContainer" Color="#4F378A" />
+
+        <SolidColorBrush x:Key="M3SecondaryContainer" Color="#E8DEF8" />
+        <SolidColorBrush x:Key="M3OnSecondaryContainer" Color="#4A4459" />
+
+        <SolidColorBrush x:Key="M3TertiaryContainer" Color="#FFD8E4" />
+        <SolidColorBrush x:Key="M3OnTertiaryContainer" Color="#633B48" />
+
+        <SolidColorBrush x:Key="M3Error" Color="#B3261E" />
+        <SolidColorBrush x:Key="M3ErrorContainer" Color="#F9DEDC" />
+        <SolidColorBrush x:Key="M3OnErrorContainer" Color="#852221" />
+
+        <SolidColorBrush x:Key="M3OnSurface" Color="#1D1B20" />
+        <SolidColorBrush x:Key="M3OnSurfaceVariant" Color="#49454F" />
+        <SolidColorBrush x:Key="M3Outline" Color="#79747E" />
+        <SolidColorBrush x:Key="M3OutlineVariant" Color="#CAC4D0" />
+
+        <FontFamily x:Key="M3Font">Roboto, Segoe UI</FontFamily>
+
+        <!-- Базовая кнопка-пилюля Material 3 -->
+        <Style x:Key="M3PillButtonBase" TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource M3Font}" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="20"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.90" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.80" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.40" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Filled Button -->
+        <Style x:Key="M3FilledButton" TargetType="Button" BasedOn="{StaticResource M3PillButtonBase}">
+            <Setter Property="Background" Value="{StaticResource M3Primary}" />
+            <Setter Property="Foreground" Value="{StaticResource M3OnPrimary}" />
+        </Style>
+
+        <!-- Tonal Button -->
+        <Style x:Key="M3TonalButton" TargetType="Button" BasedOn="{StaticResource M3PillButtonBase}">
+            <Setter Property="Background" Value="{StaticResource M3SecondaryContainer}" />
+            <Setter Property="Foreground" Value="{StaticResource M3OnSecondaryContainer}" />
+        </Style>
+
+        <!-- Outlined Button -->
+        <Style x:Key="M3OutlinedButton" TargetType="Button" BasedOn="{StaticResource M3PillButtonBase}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource M3OutlineVariant}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource M3OnSurfaceVariant}" />
+        </Style>
+
+        <!-- Outlined Accent Button (Удалить в Figma) -->
+        <Style x:Key="M3OutlinedPrimaryButton" TargetType="Button" BasedOn="{StaticResource M3OutlinedButton}">
+            <Setter Property="Foreground" Value="{StaticResource M3Primary}" />
+        </Style>
+
+        <!-- Text Button -->
+        <Style x:Key="M3TextButton" TargetType="Button" BasedOn="{StaticResource M3PillButtonBase}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource M3Primary}" />
+            <Setter Property="Padding" Value="14,0" />
+        </Style>
+
+        <!-- Extended FAB -->
+        <Style x:Key="M3ExtendedFab" TargetType="Button" BasedOn="{StaticResource M3FilledButton}">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="18,0,22,0" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="16"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.22" Color="#000000" />
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.92" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.84" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Кнопка управления окном (— □ ×) -->
+        <Style x:Key="M3WindowCaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource M3OnSurfaceVariant}" />
+            <Setter Property="FontFamily" Value="{StaticResource M3Font}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E2DAE8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Material 3 Filter Chip (RadioButton с галочкой при выборе) -->
+        <Style x:Key="M3FilterChip" TargetType="RadioButton">
+            <Setter Property="FontFamily" Value="{StaticResource M3Font}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{StaticResource M3OnSurfaceVariant}" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="ChipBd"
+                                Background="Transparent"
+                                BorderBrush="{StaticResource M3OutlineVariant}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="CheckMark"
+                                           Text="✓"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource M3OnSecondaryContainer}"
+                                           Margin="0,0,7,0"
+                                           Visibility="Collapsed" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ChipBd" Property="Background" Value="{StaticResource M3SecondaryContainer}" />
+                                <Setter TargetName="ChipBd" Property="BorderBrush" Value="{StaticResource M3SecondaryContainer}" />
+                                <Setter TargetName="ChipBd" Property="Padding" Value="10,0,14,0" />
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{StaticResource M3OnSecondaryContainer}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChipBd" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Material 3 Tonal Pill ComboBox -->
+        <Style x:Key="M3PillComboBox" TargetType="ComboBox">
+            <Setter Property="FontFamily" Value="{StaticResource M3Font}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource M3OnSurface}" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="14,0,28,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="{StaticResource M3SurfaceHigh}" />
+            <Setter Property="BorderBrush" Value="{StaticResource M3OutlineVariant}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleBtn"
+                                          Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                BorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                CornerRadius="18">
+                                            <Grid>
+                                                <TextBlock Text="▾"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,12,0"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource M3OnSurfaceVariant}" />
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left" />
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="{StaticResource M3SurfaceContainer}"
+                                        BorderBrush="{StaticResource M3OutlineVariant}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="4"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        Margin="0,4,0,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.18" Color="#000000" />
+                                    </Border.Effect>
+                                    <ScrollViewer MaxHeight="220">
+                                        <StackPanel IsItemsHost="True" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Material 3 Outlined ComboBox для диалога -->
+        <Style x:Key="M3OutlinedComboBox" TargetType="ComboBox" BasedOn="{StaticResource M3PillComboBox}">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Regular" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource M3Outline}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent"
+                                                BorderBrush="{StaticResource M3Outline}"
+                                                BorderThickness="1"
+                                                CornerRadius="4">
+                                            <TextBlock Text="▾"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,12,0"
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource M3OnSurfaceVariant}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              Margin="14,0,28,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left" />
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="{StaticResource M3SurfaceContainer}"
+                                        BorderBrush="{StaticResource M3OutlineVariant}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="4"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        Margin="0,4,0,0">
+                                    <ScrollViewer MaxHeight="200">
+                                        <StackPanel IsItemsHost="True" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Material 3 Outlined TextBox -->
+        <Style x:Key="M3OutlinedTextBox" TargetType="TextBox">
+            <Setter Property="FontFamily" Value="{StaticResource M3Font}" />
+            <Setter Property="FontSize" Value="14.5" />
+            <Setter Property="Foreground" Value="{StaticResource M3OnSurface}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{StaticResource M3Outline}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,12" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource M3Primary}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Application.Resources>
 </Application>

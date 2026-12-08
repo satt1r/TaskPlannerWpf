@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using System.Windows.Media;
 
 namespace TaskPlannerWpf;
 
@@ -170,6 +171,53 @@ public abstract class TaskBase
 
     public virtual string GetSummary() =>
         $"[{TaskTypeLabel}] {Title} (до {DueDate:dd.MM.yyyy})";
+
+    [JsonIgnore]
+    public string DeadlineText => GetDeadlineStatus();
+
+    [JsonIgnore]
+    public string DueLineText => $"{DueDate:dd.MM.yyyy} · {GetDeadlineStatus()}";
+
+    [JsonIgnore]
+    public string TypeDetailBadgeText => $"{TaskTypeLabel} · {GetType().Name}";
+
+    [JsonIgnore]
+    public SolidColorBrush TypeBadgeBg => CreateBrush(this is WorkTask ? "#E8DEF8" : "#FFD8E4");
+
+    [JsonIgnore]
+    public SolidColorBrush TypeBadgeFg => CreateBrush(this is WorkTask ? "#4A4459" : "#633B48");
+
+    [JsonIgnore]
+    public SolidColorBrush PriorityBadgeBg => CreateBrush(Priority == TaskPriority.Critical ? "#F9DEDC" : "#E6E0E9");
+
+    [JsonIgnore]
+    public SolidColorBrush PriorityBadgeFg => CreateBrush(Priority == TaskPriority.Critical ? "#852221" : "#49454F");
+
+    [JsonIgnore]
+    public SolidColorBrush PriorityTextBrush => CreateBrush(Priority == TaskPriority.Critical ? "#B3261E" : "#1D1B20");
+
+    [JsonIgnore]
+    public SolidColorBrush StatusBadgeBg => CreateBrush(Status switch
+    {
+        PlannerTaskStatus.InProgress => "#FFD8E4",
+        PlannerTaskStatus.Completed => "#E8DEF8",
+        _ => "#ECE6F0"
+    });
+
+    [JsonIgnore]
+    public SolidColorBrush StatusBadgeFg => CreateBrush(Status switch
+    {
+        PlannerTaskStatus.InProgress => "#633B48",
+        PlannerTaskStatus.Completed => "#4A4459",
+        _ => "#1D1B20"
+    });
+
+    private static SolidColorBrush CreateBrush(string hex)
+    {
+        var brush = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+        brush.Freeze();
+        return brush;
+    }
 
     public override string ToString() =>
         $"[{TaskTypeLabel}] {Title} — {StatusText} | Приоритет: {PriorityText} | до {DueDate:dd.MM.yyyy}";

@@ -1,20 +1,27 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace TaskPlannerWpf;
 
 public partial class MainWindow : Window
 {
     private readonly TaskManager manager;
+    private bool isSyncingFilter;
 
     public MainWindow()
+        : this(new TaskManager(new JsonTaskRepository(), autoSave: true))
+    {
+    }
+
+    internal MainWindow(TaskManager taskManager)
     {
         InitializeComponent();
+        manager = taskManager ?? throw new ArgumentNullException(nameof(taskManager));
 
-        manager = new TaskManager(new JsonTaskRepository(), autoSave: true);
-        manager.TaskAdded += (_, e) => EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
-        manager.TaskStatusChanged += (_, e) => EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
-        manager.TaskDeleted += (_, e) => EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
+        manager.TaskAdded += (_, e) => EventStatusText.Text = e.Message;
+        manager.TaskStatusChanged += (_, e) => EventStatusText.Text = e.Message;
+        manager.TaskDeleted += (_, e) => EventStatusText.Text = e.Message;
         manager.TasksChanged += OnTasksChanged;
 
         manager.Load();
@@ -23,7 +30,7 @@ public partial class MainWindow : Window
     private void OnTasksChanged(object? sender, TaskChangedEventArgs e)
     {
         if (e.Action == TaskChangeAction.Loaded)
-            EventStatusText.Text = $"[{e.OccurredAt:HH:mm:ss}] {e.Message}";
+            EventStatusText.Text = e.Message;
 
         Guid? preferredId = e.Action == TaskChangeAction.Deleted ? null : e.Task?.Id;
         RefreshTasksList(preferredId);
@@ -42,7 +49,12 @@ public partial class MainWindow : Window
         TasksListBox.ItemsSource = null;
         TasksListBox.ItemsSource = filtered;
 
-        StatsText.Text = $"Всего: {manager.TotalCount} | В процессе: {manager.InProgressCount} | Выполнено: {manager.CompletedCount}";
+        EmptyListHintText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        VisibleCountText.Text = $"Показано {filtered.Count} из {manager.TotalCount}";
+
+        TotalCountText.Text = manager.TotalCount.ToString();
+        InProgressCountText.Text = manager.InProgressCount.ToString();
+        CompletedCountText.Text = manager.CompletedCount.ToString();
 
         if (filtered.Count > 0)
         {
@@ -85,32 +97,81 @@ public partial class MainWindow : Window
         PostponeButton.IsEnabled = hasSelection;
         DeleteButton.IsEnabled = hasSelection;
 
-        if (task == null)
+        DetailContentPanel.Visibility = hasSelection ? Visibility.Visible : Visibility.Collapsed;
+        DetailEmptyText.Visibility = hasSelection ? Visibility.Collapsed : Visibility.Visible;
+
+        if (task == null) return;
+
+        DetailTypeBadgeText.Text = task.TypeDetailBadgeText;
+        DetailTypeBadge.Background = task is WorkTask
+            ? (System.Windows.Media.Brush)FindResource("M3PrimaryContainer")
+            : (System.Windows.Media.Brush)FindResource("M3TertiaryContainer");
+        DetailTypeBadgeText.Foreground = task is WorkTask
+            ? (System.Windows.Media.Brush)FindResource("M3OnPrimaryContainer")
+            : (System.Windows.Media.Brush)FindResource("M3OnTertiaryContainer");
+
+        DetailStatusBadgeText.Text = task.StatusText;
+        DetailStatusBadge.Background = task.StatusBadgeBg;
+        DetailStatusBadgeText.Foreground = task.StatusBadgeFg;
+
+        DetailTitleText.Text = task.Title;
+        DetailExtraText.Text = task.ExtraInfoLabel;
+        DetailDescriptionText.Text = string.IsNullOrWhiteSpace(task.Description) ? "Описание не указано." : task.Description;
+
+        DetailPriorityText.Text = task.PriorityText;
+        DetailPriorityText.Foreground = task.PriorityTextBrush;
+        DetailDueDateText.Text = $"{task.DueDate:dd.MM.yyyy}";
+        DetailDeadlineText.Text = task.DeadlineText;
+        DetailCreatedText.Text = $"{task.CreatedAt:dd.MM.yyyy HH:mm}";
+
+        if (task.CompletedAt.HasValue)
         {
-            TaskInfoTextBlock.Text = "Нет выбранной задачи.";
-            return;
+            DetailCompletedRow.Visibility = Visibility.Visible;
+            DetailCompletedText.Text = $"{task.CompletedAt:dd.MM.yyyy HH:mm}";
         }
-
-        string completedLine = task.CompletedAt.HasValue
-            ? $"\nЗавершена: {task.CompletedAt:dd.MM.yyyy HH:mm}"
-            : "";
-
-        TaskInfoTextBlock.Text =
-            $"Тип: {task.TaskTypeLabel}\n" +
-            $"Заголовок: {task.Title}\n" +
-            $"{task.ExtraInfoLabel}\n" +
-            $"Статус: {task.StatusText}\n" +
-            $"Приоритет: {task.PriorityText}\n" +
-            $"Срок: {task.DueDate:dd.MM.yyyy} ({task.GetDeadlineStatus()})\n" +
-            $"Создана: {task.CreatedAt:dd.MM.yyyy HH:mm}" +
-            completedLine +
-            $"\n\nСводка: {task.GetSummary()}" +
-            $"\n\nОписание:\n{(string.IsNullOrWhiteSpace(task.Description) ? "—" : task.Description)}";
+        else
+        {
+            DetailCompletedRow.Visibility = Visibility.Collapsed;
+        }
     }
 
-    private void FilterOrSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void StatusChip_Checked(object sender, RoutedEventArgs e)
     {
-        if (!IsLoaded) return;
+        if (!IsInitialized || isSyncingFilter || StatusFilterBox == null) return;
+
+        int index = sender == ChipPlanned ? 1
+            : sender == ChipInProgress ? 2
+            : sender == ChipCompleted ? 3
+            : sender == ChipPostponed ? 4
+            : 0;
+
+        isSyncingFilter = true;
+        StatusFilterBox.SelectedIndex = index;
+        isSyncingFilter = false;
+        RefreshTasksList();
+    }
+
+    private void StatusFilterBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsInitialized || isSyncingFilter) return;
+
+        isSyncingFilter = true;
+        RadioButton target = StatusFilterBox.SelectedIndex switch
+        {
+            1 => ChipPlanned,
+            2 => ChipInProgress,
+            3 => ChipCompleted,
+            4 => ChipPostponed,
+            _ => ChipAll
+        };
+        target.IsChecked = true;
+        isSyncingFilter = false;
+        RefreshTasksList();
+    }
+
+    private void SortModeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsInitialized) return;
         RefreshTasksList();
     }
 
@@ -145,19 +206,31 @@ public partial class MainWindow : Window
     {
         if (TasksListBox.SelectedItem is not TaskBase task) return;
 
-        MessageBoxResult answer = MessageBox.Show(
-            $"Удалить задачу «{task.Title}»?",
-            "Подтверждение удаления",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
-
-        if (answer == MessageBoxResult.Yes)
+        var dialog = new DeleteTaskWindow(task.Title) { Owner = this };
+        if (dialog.ShowDialog() == true)
             manager.DeleteTask(task.Id);
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
         manager.Save();
-        EventStatusText.Text = $"[{DateTime.Now:HH:mm:ss}] Данные сохранены в файл JSON.";
+        EventStatusText.Text = "Список задач сохранён в файл Data/tasks.json.";
     }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2)
+        {
+            MaximizeButton_Click(sender, e);
+            return;
+        }
+        DragMove();
+    }
+
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void MaximizeButton_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 }

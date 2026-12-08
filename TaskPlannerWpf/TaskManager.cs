@@ -78,7 +78,7 @@ public class TaskManager
 
         var args = new TaskChangedEventArgs(
             TaskChangeAction.Loaded,
-            message: $"Загружено задач: {_tasks.Count} ({Path.GetFileName(StoragePath)})");
+            message: $"Загружено задач: {_tasks.Count} (источник: {Path.GetFileName(StoragePath)})");
         TasksChanged?.Invoke(this, args);
     }
 

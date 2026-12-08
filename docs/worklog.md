@@ -108,3 +108,12 @@
 - Убраны `TaskConverters.cs`, `INotifyPropertyChanged`, сложные `ControlTemplate` в `App.xaml` и папка `Models/`.
 - Все файлы проекта `TaskPlannerWpf` размещены плоско и лаконично (`TaskBase.cs`, `WorkTask.cs`, `PersonalTask.cs`, `ITaskRepository.cs`, `JsonTaskRepository.cs`, `TaskManager.cs`, `MainWindow.xaml/.cs`, `AddTaskWindow.xaml/.cs`), в стиле Лаб 1–4.
 - Интерфейс обновляется напрямую через `RefreshTasksList()` и `ShowSelectedTaskInfo()`, при этом полностью сохранены инкапсуляция, наследование/полиморфизм, интерфейс `ITaskRepository` и события `TaskManager`.
+
+---
+
+## Перенос дизайна Material 3 Expressive из Figma в WPF
+
+- Перенесены все 3 экрана из Figma (`MainWindow`, `AddTaskWindow`, `DeleteTaskWindow`) на чистый WPF (`.NET 8`, без сторонних UI-библиотек и без `IValueConverter`).
+- В `App.xaml` добавлены цветовые токены Material 3 Expressive (`#F7F2FA`, `#F3EDF7`, `#ECE6F0`, `#6750A4`, `#EADDFF`, `#E8DEF8`, `#FFD8E4`, `#F9DEDC`) и стили кнопок (`M3FilledButton`, `M3TonalButton`, `M3OutlinedButton`, `M3TextButton`, `M3ExtendedFab`), чипов (`M3FilterChip`), списков (`M3PillComboBox`, `M3OutlinedComboBox`) и полей ввода (`M3OutlinedTextBox`).
+- В `MainWindow` синхронизированы M3 Filter Chips и обязательный по ТЗ `ComboBox` фильтрации по статусу (`StatusFilterBox`), добавлена карточка задачи, 4 pill-кнопки действий и кастомное окно подтверждения удаления `DeleteTaskWindow`.
+- Выполнена сборка (`0` предупреждений, `0` ошибок) и визуальная проверка всех трёх живых окон WPF.

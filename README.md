@@ -39,6 +39,7 @@
 │   ├── App.xaml / App.xaml.cs
 │   ├── MainWindow.xaml / MainWindow.xaml.cs
 │   ├── AddTaskWindow.xaml / AddTaskWindow.xaml.cs
+│   ├── DeleteTaskWindow.xaml / DeleteTaskWindow.xaml.cs
 │   ├── TaskBase.cs
 │   ├── WorkTask.cs
 │   ├── PersonalTask.cs
