@@ -1,0 +1,160 @@
+<Window x:Class="TaskPlannerWpf.Views.AddTaskWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новая задача"
+        Width="510"
+        Height="610"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource AppBackgroundBrush}">
+
+    <Border Margin="18"
+            Background="{StaticResource CardBackgroundBrush}"
+            BorderBrush="{StaticResource BorderBrushLight}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                <TextBlock Text="Добавление новой задачи"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Foreground="#0F172A" />
+                <TextBlock Text="Выберите тип задачи (наследник TaskBase) и заполните параметры"
+                           FontSize="12"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           Margin="0,2,0,0" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1">
+                <!-- Выбор типа задачи (полиморфизм) -->
+                <TextBlock Text="Тип задачи *"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,6" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <RadioButton Grid.Column="0"
+                                 x:Name="WorkTaskRadio"
+                                 Content="Рабочая (WorkTask)"
+                                 GroupName="TaskType"
+                                 IsChecked="True"
+                                 FontWeight="SemiBold"
+                                 Checked="TaskTypeRadio_Checked" />
+                    <RadioButton Grid.Column="2"
+                                 x:Name="PersonalTaskRadio"
+                                 Content="Личная (PersonalTask)"
+                                 GroupName="TaskType"
+                                 FontWeight="SemiBold"
+                                 Checked="TaskTypeRadio_Checked" />
+                </Grid>
+
+                <!-- Заголовок -->
+                <TextBlock Text="Заголовок *"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,4" />
+                <TextBox x:Name="TitleTextBox"
+                         Style="{StaticResource InputTextBoxStyle}"
+                         MaxLength="120"
+                         Margin="0,0,0,12" />
+
+                <!-- Описание -->
+                <TextBlock Text="Описание"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,4" />
+                <TextBox x:Name="DescriptionTextBox"
+                         Padding="10,8"
+                         BorderBrush="#CBD5E1"
+                         BorderThickness="1"
+                         Background="#FFFFFF"
+                         Height="88"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         MaxLength="1000"
+                         Margin="0,0,0,12" />
+
+                <!-- Срок и приоритет -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Срок выполнения *"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4" />
+                        <DatePicker x:Name="DueDatePicker"
+                                    Height="34"
+                                    VerticalContentAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Приоритет *"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4" />
+                        <ComboBox x:Name="PriorityComboBox"
+                                  Style="{StaticResource ToolbarComboBoxStyle}"
+                                  DisplayMemberPath="DisplayName" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Специфичное поле наследника (Проект / Категория) -->
+                <TextBlock x:Name="ExtraFieldLabel"
+                           Text="Проект (для WorkTask)"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,4" />
+                <TextBox x:Name="ExtraFieldTextBox"
+                         Style="{StaticResource InputTextBoxStyle}"
+                         MaxLength="80"
+                         Text="Курсовая работа" />
+            </StackPanel>
+
+            <!-- Сообщение валидации -->
+            <Border Grid.Row="2"
+                    x:Name="ValidationBanner"
+                    Background="#FEE2E2"
+                    BorderBrush="#FCA5A5"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="10,7"
+                    Margin="0,10,0,0"
+                    Visibility="Collapsed">
+                <TextBlock x:Name="ValidationErrorText"
+                           Foreground="#B91C1C"
+                           FontSize="12"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Кнопки диалога -->
+            <StackPanel Grid.Row="3"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Margin="0,16,0,0">
+                <Button Content="Отмена"
+                        IsCancel="True"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        MinWidth="100"
+                        Margin="0,0,10,0" />
+                <Button x:Name="CreateButton"
+                        Content="Создать задачу"
+                        IsDefault="True"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        MinWidth="140"
+                        Click="CreateButton_Click" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
