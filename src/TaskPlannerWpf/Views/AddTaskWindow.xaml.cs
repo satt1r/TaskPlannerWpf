@@ -49,7 +49,7 @@ public partial class AddTaskWindow : Window
 
     private void TaskTypeRadio_Checked(object sender, RoutedEventArgs e)
     {
-        if (!IsLoaded && PriorityComboBox.ItemsSource is null)
+        if (!IsInitialized || PriorityComboBox is null || ExtraFieldLabel is null || ExtraFieldTextBox is null)
         {
             return;
         }

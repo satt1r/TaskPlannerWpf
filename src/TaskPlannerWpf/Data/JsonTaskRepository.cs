@@ -105,6 +105,6 @@ public class JsonTaskRepository : ITaskRepository
             category: "Дом и быт");
         task5.Postpone();
 
-        return new List<TaskBase> { task1, task2, task3, task4, task5 };
+        return new List<TaskBase> { task1, task3, task2, task4, task5 };
     }
 }
