@@ -23,3 +23,24 @@
    - `Events/` — пользовательский `TaskChangedEventArgs`;
    - `Services/` — бизнес-логика и управление задачами `TaskManager`;
    - `Converters/` и `Views/` — слой представления WPF.
+
+---
+
+## Этап 2. Реализация ядра ООП и модульное тестирование
+
+### Созданные сущности
+- **Перечисления (`Models/`):**
+  - `PlannerTaskStatus` (`Planned`, `InProgress`, `Completed`, `Postponed`) — названо так во избежание конфликта с `System.Threading.Tasks.TaskStatus`.
+  - `TaskPriority` (`Low = 1`, `Medium = 2`, `High = 3`, `Critical = 4`).
+- **Иерархия моделей (`Models/`):**
+  - `TaskBase` — абстрактный базовый класс с реализацией `INotifyPropertyChanged`, инкапсуляцией и валидацией (`Title`, `Description`, `DueDate`), защищёнными сеттерами (`Status`, `CompletedAt`), доменными методами (`StartProgress()`, `MarkCompleted()`, `Postpone()`, `ResetToPlanned()`), виртуальными/абстрактными членами (`TaskTypeLabel`, `ExtraInfoLabel`, `DefaultPriority`, `IsOverdue`, `GetDeadlineStatus()`, `GetSummary()`) и атрибутами полиморфной сериализации `[JsonPolymorphic]` / `[JsonDerivedType]`.
+  - `WorkTask : TaskBase` — рабочая задача с полем `ProjectName`, приоритетом по умолчанию `High`, строгим SLA-расчётом просрочки и сводкой проекта.
+  - `PersonalTask : TaskBase` — личная задача с полем `Category`, приоритетом по умолчанию `Medium` и мягкой оценкой сроков.
+- **Интерфейс и хранилище (`Interfaces/`, `Data/`):**
+  - `ITaskRepository` (`StoragePath`, `LoadTasks()`, `SaveTasks(...)`) — абстракция слоя хранения, позволяющая подменить JSON на XML или БД без изменений в `TaskManager` и WPF UI.
+  - `JsonTaskRepository` — реализация на `System.Text.Json` с читаемой кириллицей (`UnsafeRelaxedJsonEscaping`), строковыми перечислениями и автоматической генерацией 5 демо-задач при первом запуске.
+- **События и менеджер (`Events/`, `Services/`):**
+  - `TaskChangedEventArgs` и перечисление `TaskChangeAction` (`Added`, `StatusChanged`, `Deleted`, `Loaded`).
+  - `TaskManager` — инъекция `ITaskRepository`, события `TaskAdded`, `TaskStatusChanged`, `TaskDeleted`, `TasksChanged`, автоматическое сохранение через подписку на `TasksChanged`, фильтрация по статусу и сортировка по дате/приоритету (`TaskSortMode`).
+- **Автотесты (`tests/TaskPlannerWpf.Tests/`):**
+  - Написано 6 модульных тестов (инкапсуляция/валидация, полиморфизм, `INotifyPropertyChanged`, слабая связанность через `FakeTaskRepository` + события, фильтрация/сортировка, полиморфный round-trip `JsonTaskRepository`). Все 6 тестов пройдены (0 ошибок, 0 предупреждений сборки).

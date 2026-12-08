@@ -8,7 +8,11 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>TaskPlannerWpf</AssemblyName>
     <RootNamespace>TaskPlannerWpf</RootNamespace>
-    <StartupObject>TaskPlannerWpf.App</StartupObject>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TaskPlannerWpf.Tests" />
+    <InternalsVisibleTo Include="ScreenshotRunner" />
+  </ItemGroup>
 
 </Project>
