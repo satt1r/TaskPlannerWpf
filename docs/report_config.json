@@ -8,5 +8,5 @@
   "Group": "[Группа]",
   "TeacherName": "[Фамилия И.О., должность / звание]",
   "CityYear": "Новосибирск 2026",
-  "GitHubUrl": "[Ссылка на репозиторий GitHub — будет добавлена после выгрузки]"
+  "GitHubUrl": "https://github.com/satt1r/TaskPlannerWpf"
 }

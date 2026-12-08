@@ -132,7 +132,7 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <ComboBox Name="StatusFilterBox"
                                   Style="{StaticResource M3PillComboBox}"
-                                  Width="178"
+                                  Width="204"
                                   SelectedIndex="0"
                                   Margin="0,0,8,0"
                                   SelectionChanged="StatusFilterBox_SelectionChanged">
@@ -145,7 +145,7 @@
 
                         <ComboBox Name="SortModeBox"
                                   Style="{StaticResource M3PillComboBox}"
-                                  Width="258"
+                                  Width="292"
                                   SelectedIndex="0"
                                   SelectionChanged="SortModeBox_SelectionChanged">
                             <ComboBoxItem Content="Сортировка: По дате (ближайшие)" />
