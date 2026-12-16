@@ -14,8 +14,9 @@ public sealed class WorkTask : TaskBase
         string description,
         DateTime dueDate,
         TaskPriority? priority = null,
-        string projectName = "Общий проект")
-        : base(title, description, dueDate, priority)
+        string projectName = "Общий проект",
+        TaskBase? original = null)
+        : base(title, description, dueDate, priority, original)
     {
         ProjectName = projectName;
     }
@@ -34,7 +35,8 @@ public sealed class WorkTask : TaskBase
     }
 
     [JsonIgnore] public override string TaskTypeLabel => "Рабочая";
-    [JsonIgnore] public override string ExtraInfoLabel => $"Проект: {ProjectName}";
+    [JsonIgnore] public override string ExtraName => "Проект";
+    [JsonIgnore] public override string ExtraValue => ProjectName;
     [JsonIgnore] public override TaskPriority DefaultPriority => TaskPriority.High;
 
     public override string GetDeadlineStatus()

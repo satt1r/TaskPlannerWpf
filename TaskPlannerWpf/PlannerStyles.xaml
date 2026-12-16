@@ -1,0 +1,182 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="SectionLabel" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Navigation" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+        <Setter Property="Foreground" Value="{StaticResource Secondary}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Row" Background="Transparent" CornerRadius="6" Padding="10,0">
+                        <DockPanel VerticalAlignment="Center">
+                            <Image Width="7" Height="7" Margin="0,0,8,0"
+                                   Source="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <TextBlock DockPanel.Dock="Right" FontWeight="Medium" Foreground="{StaticResource Muted}"
+                                       FontSize="11.5" Text="{Binding}" VerticalAlignment="Center"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{StaticResource Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{StaticResource Hover}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TaskRow" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border Height="64" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Line}">
+                        <Border x:Name="Row" Background="White" BorderThickness="3,0,0,0" Padding="25,0,20,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{StaticResource Sidebar}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="#F2F7FC"/>
+                            <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Blue}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="TaskCheck" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border x:Name="Box" Width="16" Height="16" CornerRadius="4" Background="White"
+                            BorderBrush="{StaticResource InputLine}" BorderThickness="1.5">
+                        <Image x:Name="Tick" Source="Assets/Icons/Check.png" Width="10" Height="10" Visibility="Hidden"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Blue}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Blue}"/>
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Blue}"/>
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Badge" TargetType="Border">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="Padding" Value="7,0"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="TextElement.FontSize" Value="12"/>
+        <Setter Property="TextElement.FontWeight" Value="Normal"/>
+    </Style>
+    <DataTemplate x:Key="TypeTag">
+        <Border x:Name="Badge" Style="{StaticResource Badge}">
+            <TextBlock Text="{Binding TaskTypeLabel}" VerticalAlignment="Center"/>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding TaskTypeLabel}" Value="Личная">
+                <Setter TargetName="Badge" Property="Background" Value="#F4EEEE"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#7C4D3A"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding TaskTypeLabel}" Value="Рабочая">
+                <Setter TargetName="Badge" Property="Background" Value="#E7F3F8"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#1B6E99"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="PriorityTag">
+        <Border x:Name="Badge" Style="{StaticResource Badge}">
+            <TextBlock Text="{Binding PriorityText}" VerticalAlignment="Center"/>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Priority}" Value="Low">
+                <Setter TargetName="Badge" Property="Background" Value="#F1F1EF"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#5F5E5B"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Priority}" Value="Medium">
+                <Setter TargetName="Badge" Property="Background" Value="#FDECC8"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#8A6116"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Priority}" Value="High">
+                <Setter TargetName="Badge" Property="Background" Value="#FADEC9"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#9A4D10"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Priority}" Value="Critical">
+                <Setter TargetName="Badge" Property="Background" Value="#FFE2DD"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#B42318"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="StatusTag">
+        <Border x:Name="Badge" Style="{StaticResource Badge}">
+            <StackPanel Orientation="Horizontal">
+                <Image x:Name="Dot" Width="6" Height="6" Margin="0,0,6,0"/>
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="Planned">
+                <Setter TargetName="Badge" Property="Background" Value="#F1F1EF"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#5F5E5B"/>
+                <Setter TargetName="Dot" Property="Source" Value="Assets/Icons/DotPlanned.png"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="InProgress">
+                <Setter TargetName="Badge" Property="Background" Value="#E7F3F8"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#1B6E99"/>
+                <Setter TargetName="Dot" Property="Source" Value="Assets/Icons/DotInProgress.png"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Completed">
+                <Setter TargetName="Badge" Property="Background" Value="#DBEDDB"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#1E6B38"/>
+                <Setter TargetName="Dot" Property="Source" Value="Assets/Icons/DotCompleted.png"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Postponed">
+                <Setter TargetName="Badge" Property="Background" Value="#FDECC8"/>
+                <Setter TargetName="Badge" Property="TextElement.Foreground" Value="#8A6116"/>
+                <Setter TargetName="Dot" Property="Source" Value="Assets/Icons/DotPostponed.png"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <Style x:Key="PropertyLabel" TargetType="TextBlock">
+        <Setter Property="Width" Value="114"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="PropertyValue" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="LineHeight" Value="16"/>
+    </Style>
+    <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource Outline}">
+        <Setter Property="Height" Value="26"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Background" Value="{StaticResource Sidebar}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    </Style>
+</ResourceDictionary>

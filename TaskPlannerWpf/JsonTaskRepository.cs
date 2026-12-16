@@ -28,9 +28,9 @@ public class JsonTaskRepository : ITaskRepository
     {
         if (!File.Exists(StoragePath))
         {
-            List<TaskBase> demoTasks = CreateDemoTasks();
-            SaveTasks(demoTasks);
-            return demoTasks;
+            var empty = new List<TaskBase>();
+            SaveTasks(empty);
+            return empty;
         }
 
         string json = File.ReadAllText(StoragePath, Encoding.UTF8);
@@ -48,50 +48,5 @@ public class JsonTaskRepository : ITaskRepository
 
         string json = JsonSerializer.Serialize(tasks.ToList(), JsonOptions);
         File.WriteAllText(StoragePath, json, Encoding.UTF8);
-    }
-
-    private static List<TaskBase> CreateDemoTasks()
-    {
-        DateTime today = DateTime.Today;
-
-        var task1 = new WorkTask(
-            "Спроектировать архитектуру ООП на WPF",
-            "Определить базовый класс TaskBase, наследников WorkTask и PersonalTask, интерфейс ITaskRepository и события TaskManager.",
-            today.AddDays(1),
-            TaskPriority.Critical,
-            "Курсовая работа");
-        task1.StartProgress();
-
-        var task2 = new PersonalTask(
-            "Подготовить материалы к сессии по алгоритмам",
-            "Повторить графы, динамическое программирование и асимптотический анализ сложности.",
-            today.AddDays(5),
-            TaskPriority.Medium,
-            "Учёба");
-
-        var task3 = new WorkTask(
-            "Реализовать сохранение задач в JSON",
-            "Настроить сохранение и загрузку задач с дискриминатором $type и русскими статусами.",
-            today.AddDays(3),
-            TaskPriority.High,
-            "Курсовая работа");
-
-        var task4 = new WorkTask(
-            "Проверить оформление отчёта по ГОСТу",
-            "Проверить шрифт Times New Roman 14 пт, интервал 1.5 и поля 3 / 1.5 / 2 / 2 см.",
-            today.AddDays(-1),
-            TaskPriority.High,
-            "Документация");
-        task4.MarkCompleted();
-
-        var task5 = new PersonalTask(
-            "Обновить резервную копию проектов",
-            "Проверить свободное место на диске и скопировать учебные материалы.",
-            today.AddDays(10),
-            TaskPriority.Low,
-            "Дом и быт");
-        task5.Postpone();
-
-        return new List<TaskBase> { task1, task2, task3, task4, task5 };
     }
 }

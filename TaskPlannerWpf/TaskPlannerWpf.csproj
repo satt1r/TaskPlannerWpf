@@ -10,4 +10,10 @@
     <RootNamespace>TaskPlannerWpf</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Resource Include="Assets/Icons/*.png" />
+    <Resource Include="Assets/Fonts/*.ttf" />
+    <None Update="Assets/Fonts/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

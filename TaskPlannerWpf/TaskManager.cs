@@ -1,5 +1,3 @@
-using System.IO;
-
 namespace TaskPlannerWpf;
 
 public enum TaskSortMode
@@ -13,6 +11,7 @@ public enum TaskSortMode
 public enum TaskChangeAction
 {
     Added,
+    Updated,
     StatusChanged,
     Deleted,
     Loaded
@@ -78,7 +77,7 @@ public class TaskManager
 
         var args = new TaskChangedEventArgs(
             TaskChangeAction.Loaded,
-            message: $"Загружено задач: {_tasks.Count} (источник: {Path.GetFileName(StoragePath)})");
+            message: $"Загружено задач: {_tasks.Count}");
         TasksChanged?.Invoke(this, args);
     }
 
@@ -97,6 +96,16 @@ public class TaskManager
 
         TaskAdded?.Invoke(this, args);
         TasksChanged?.Invoke(this, args);
+    }
+
+    public void UpdateTask(TaskBase updated)
+    {
+        int index = _tasks.FindIndex(t => t.Id == updated.Id);
+        if (index < 0) throw new ArgumentException("Задача не найдена.", nameof(updated));
+
+        _tasks[index] = updated;
+        TasksChanged?.Invoke(this, new TaskChangedEventArgs(
+            TaskChangeAction.Updated, updated, message: $"Изменена задача «{updated.Title}»."));
     }
 
     public bool DeleteTask(Guid id)
@@ -122,11 +131,23 @@ public class TaskManager
     public bool Postpone(TaskBase task) => ChangeStatus(task, t => t.Postpone(), "отложена");
     public bool ResetToPlanned(TaskBase task) => ChangeStatus(task, t => t.ResetToPlanned(), "возвращена в запланированные");
 
-    public List<TaskBase> GetFilteredAndSortedTasks(PlannerTaskStatus? statusFilter, TaskSortMode sortMode)
+    public List<TaskBase> GetFilteredAndSortedTasks(PlannerTaskStatus? statusFilter, TaskSortMode sortMode,
+        string? search = null, bool? workOnly = null)
     {
         IEnumerable<TaskBase> query = statusFilter.HasValue
             ? _tasks.Where(t => t.Status == statusFilter.Value)
             : _tasks;
+
+        if (workOnly.HasValue)
+            query = query.Where(t => (t is WorkTask) == workOnly.Value);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string term = search.Trim();
+            query = query.Where(t => t.Title.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || t.Description.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || t.ExtraValue.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
 
         query = sortMode switch
         {

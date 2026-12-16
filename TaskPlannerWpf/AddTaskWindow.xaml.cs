@@ -5,46 +5,48 @@ namespace TaskPlannerWpf;
 
 public partial class AddTaskWindow : Window
 {
-    public AddTaskWindow()
+    private readonly TaskBase? original;
+
+    public AddTaskWindow(TaskBase? task = null, bool personal = false)
     {
         InitializeComponent();
-        DueDatePicker.SelectedDate = DateTime.Today.AddDays(3);
-        ApplyTaskTypeDefaults();
+        MaxHeight = SystemParameters.WorkArea.Height;
+        original = task;
+        if (task is PersonalTask || (task == null && personal))
+            PersonalTypeChip.IsChecked = true;
+        else
+            WorkTypeChip.IsChecked = true;
+
+        DueDatePicker.SelectedDate = task?.DueDate ?? DateTime.Today.AddDays(3);
+        if (task == null) return;
+
+        Title = "Изменить задачу";
+        Subtitle.Text = "Обновите параметры задачи и сохраните изменения";
+        CreateButton.Content = "Сохранить";
+        TitleTextBox.Text = task.Title;
+        DescriptionTextBox.Text = task.Description;
+        PriorityBox.SelectedIndex = (int)task.Priority - 1;
+        ExtraFieldTextBox.Text = task.ExtraValue;
     }
 
     public TaskBase? CreatedTask { get; private set; }
 
     private void TaskTypeChip_Checked(object sender, RoutedEventArgs e)
     {
-        if (!IsInitialized || ExtraFieldLabel == null || PriorityBox == null || ExtraFieldTextBox == null)
-            return;
-
-        ApplyTaskTypeDefaults();
-    }
-
-    private void ApplyTaskTypeDefaults()
-    {
-        bool isWork = WorkTypeChip.IsChecked == true;
-        TaskBase template = isWork
-            ? new WorkTask("Шаблон", "", DateTime.Today.AddDays(1))
-            : new PersonalTask("Шаблон", "", DateTime.Today.AddDays(1));
-
-        ExtraFieldLabel.Text = isWork ? "Проект (WorkTask)" : "Категория (PersonalTask)";
-        PriorityBox.SelectedIndex = (int)template.DefaultPriority - 1;
-
-        if (string.IsNullOrWhiteSpace(ExtraFieldTextBox.Text) ||
-            ExtraFieldTextBox.Text == "Курсовая работа" ||
-            ExtraFieldTextBox.Text == "Личное")
-        {
-            ExtraFieldTextBox.Text = isWork ? "Курсовая работа" : "Личное";
-        }
+        bool isWork = sender == WorkTypeChip;
+        ExtraFieldLabel.Text = isWork ? "Проект" : "Категория";
+        if (original == null)
+            PriorityBox.SelectedIndex = (int)(isWork ? TaskPriority.High : TaskPriority.Medium) - 1;
     }
 
     private void CreateButton_Click(object sender, RoutedEventArgs e)
     {
-        ErrorBanner.Visibility = Visibility.Collapsed;
+        if (DueDatePicker.SelectedDate is not DateTime dueDate)
+        {
+            ShowError("Укажите срок выполнения.");
+            return;
+        }
 
-        DateTime dueDate = DueDatePicker.SelectedDate ?? default;
         TaskPriority priority = (TaskPriority)(PriorityBox.SelectedIndex + 1);
         string title = TitleTextBox.Text;
         string description = DescriptionTextBox.Text;
@@ -53,17 +55,21 @@ public partial class AddTaskWindow : Window
         try
         {
             CreatedTask = WorkTypeChip.IsChecked == true
-                ? new WorkTask(title, description, dueDate, priority, extra)
-                : new PersonalTask(title, description, dueDate, priority, extra);
-
+                ? new WorkTask(title, description, dueDate, priority, extra, original)
+                : new PersonalTask(title, description, dueDate, priority, extra, original);
             DialogResult = true;
-            Close();
         }
-        catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
+        catch (ArgumentException ex)
         {
-            ErrorText.Text = ex.Message;
-            ErrorBanner.Visibility = Visibility.Visible;
+            ShowError(ex.Message);
         }
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorText.Text = message;
+        ErrorText.Visibility = Visibility.Visible;
+        ErrorText.BringIntoView();
     }
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();

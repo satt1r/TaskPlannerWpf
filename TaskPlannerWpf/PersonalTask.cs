@@ -14,8 +14,9 @@ public sealed class PersonalTask : TaskBase
         string description,
         DateTime dueDate,
         TaskPriority? priority = null,
-        string category = "Личное")
-        : base(title, description, dueDate, priority)
+        string category = "Личное",
+        TaskBase? original = null)
+        : base(title, description, dueDate, priority, original)
     {
         Category = category;
     }
@@ -34,7 +35,8 @@ public sealed class PersonalTask : TaskBase
     }
 
     [JsonIgnore] public override string TaskTypeLabel => "Личная";
-    [JsonIgnore] public override string ExtraInfoLabel => $"Категория: {Category}";
+    [JsonIgnore] public override string ExtraName => "Категория";
+    [JsonIgnore] public override string ExtraValue => Category;
     [JsonIgnore] public override TaskPriority DefaultPriority => TaskPriority.Medium;
 
     public override string GetDeadlineStatus()

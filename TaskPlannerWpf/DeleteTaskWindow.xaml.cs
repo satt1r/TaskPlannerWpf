@@ -8,13 +8,12 @@ public partial class DeleteTaskWindow : Window
     public DeleteTaskWindow(string taskTitle)
     {
         InitializeComponent();
-        MessageText.Text = $"Задача «{taskTitle}» будет удалена из списка и файла Data/tasks.json.";
+        MessageText.Text = $"Задача «{taskTitle}» будет безвозвратно удалена из списка и локального хранилища.";
     }
 
     private void ConfirmDelete_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = true;
-        Close();
     }
 
     private void Surface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => DragMove();

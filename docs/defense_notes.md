@@ -9,7 +9,7 @@
 
 > «В рамках курсовой работы по варианту №2 разработано настольное WPF-приложение «Планировщик задач» на языке C# (.NET 8) без сторонних библиотек.
 >
-> В основе доменной модели лежит абстрактный класс `TaskBase`, инкапсулирующий состояние задачи и валидацию полей, и два его наследника — `WorkTask` (рабочая задача с названием проекта) и `PersonalTask` (личная задача с категорией). Наследники переопределяют виртуальные и абстрактные члены (`DefaultPriority`, `TaskTypeLabel`, `ExtraInfoLabel`, `GetDeadlineStatus()`, `GetSummary()`), а при сохранении в JSON используется полиморфная сериализация с дискриминатором `"$type"`.
+> В основе доменной модели лежит абстрактный класс `TaskBase`, инкапсулирующий состояние задачи и валидацию полей, и два его наследника — `WorkTask` (рабочая задача с названием проекта) и `PersonalTask` (личная задача с категорией). Наследники переопределяют виртуальные и абстрактные члены (`DefaultPriority`, `TaskTypeLabel`, `ExtraName`, `ExtraValue`, `GetDeadlineStatus()`, `GetSummary()`), а при сохранении в JSON используется полиморфная сериализация с дискриминатором `"$type"`.
 >
 > Работа с хранилищем вынесена за интерфейс `ITaskRepository` (реализация `JsonTaskRepository`), что позволяет заменить формат хранения на XML или базу данных без правки интерфейса и логики.
 >
@@ -31,7 +31,7 @@
 - **Где смотреть:** `TaskBase.cs`, `WorkTask.cs`, `PersonalTask.cs`, `AddTaskWindow.xaml.cs`.
 - **Как устроено:**
   - `WorkTask` добавляет `ProjectName`, `PersonalTask` добавляет `Category`.
-  - Оба класса переопределяют (`override`) `TaskTypeLabel`, `ExtraInfoLabel`, `DefaultPriority` (`High` для рабочих, `Medium` для личных — видно сразу при смене типа в `AddTaskWindow`), `GetDeadlineStatus()` и `GetSummary()`.
+  - Оба класса переопределяют (`override`) `TaskTypeLabel`, `ExtraName`, `ExtraValue`, `DefaultPriority` (`High` для рабочих, `Medium` для личных — видно сразу при смене типа в `AddTaskWindow`), `GetDeadlineStatus()` и `GetSummary()`.
   - В JSON класс `TaskBase` помечен `[JsonPolymorphic(TypeDiscriminatorPropertyName = "$type")]` и `[JsonDerivedType(...)]`, поэтому при загрузке `tasks.json` объекты восстанавливаются как `WorkTask` и `PersonalTask`.
 
 ### Вопрос 3: «Зачем здесь интерфейс `ITaskRepository`?»
@@ -43,5 +43,5 @@
 - `TaskManager` ничего не знает об окнах WPF. На его события подписаны сразу два независимых обработчика: автосохранение в `TaskManager` и обновление списка со строкой статуса в `MainWindow`.
 
 ### Вопрос 5: «Как работает сохранение при первом запуске?»
-- **Где смотреть:** `JsonTaskRepository.cs` (`LoadTasks()` / `CreateDemoTasks()`).
-- Если файла `Data/tasks.json` ещё нет, репозиторий автоматически создаёт 5 демонстрационных задач (рабочих и личных, с разными статусами и приоритетами) и сохраняет их в JSON.
+- **Где смотреть:** `JsonTaskRepository.cs` (`LoadTasks()` / `SaveTasks()`).
+- Если файла `Data/tasks.json` ещё нет, репозиторий сохраняет пустой массив `[]`. Если файл существует, приложение загружает сохранённые задачи.
